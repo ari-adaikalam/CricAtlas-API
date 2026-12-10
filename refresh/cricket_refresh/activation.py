@@ -402,7 +402,8 @@ class Host:
         manifest = read_json(self.root / "releases" / identity / "manifest.json")
         # The public address people use (the web app's /api) when the policy names one, else the API's own hostname. `hostname` stays the name whose Cloudflare cache is purged.
         base = self.policy.get("public_base") or "https://" + self.policy["hostname"]
-        status, _ = request_json(base + "/status")
+        # /freshness, not /status: on the public address /api/status is the status page (HTML), so reading it as JSON stopped the 2026-11-26 publication.
+        status, _ = request_json(base + "/freshness")
         if status.get("data_version") != manifest["data"]["version"]:
             raise ValueError("public status names another snapshot")
         meta, headers = request_json(base + "/v1/meta")

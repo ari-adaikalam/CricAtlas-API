@@ -162,10 +162,10 @@ def test_both_public_checks_are_get_requests_that_name_themselves(tmp_path, open
     release = tmp_path / "releases" / "data-20261028T122636Z-2a3579eb5b8f-c3b863aa"
     release.mkdir(parents=True)
     (release / "manifest.json").write_text(json.dumps({"data": {"version": "2a3579eb5b8f"}, "golden": {"/v1/meta": {"etag": 'W/"abc"'}}}))
-    opener.answers[f"https://{HOSTNAME}/status"] = FakeResponse({"data_version": "2a3579eb5b8f"})
+    opener.answers[f"https://{HOSTNAME}/freshness"] = FakeResponse({"data_version": "2a3579eb5b8f"})
     opener.answers[f"https://{HOSTNAME}/v1/meta"] = FakeResponse({"data": {"data_version": "2a3579eb5b8f"}}, headers={"ETag": 'W/"abc"'})
     host(tmp_path).public_check("data-20261028T122636Z-2a3579eb5b8f-c3b863aa")
-    assert [r.full_url for r, _ in opener.requests] == [f"https://{HOSTNAME}/status", f"https://{HOSTNAME}/v1/meta"]
+    assert [r.full_url for r, _ in opener.requests] == [f"https://{HOSTNAME}/freshness", f"https://{HOSTNAME}/v1/meta"]
     for request, timeout in opener.requests:
         assert request.get_method() == "GET" and request.data is None and timeout == 30
         assert request.get_header("User-agent") == "CricAtlasRefresh/1.0"
@@ -176,7 +176,7 @@ def test_the_public_check_still_refuses_another_snapshot(tmp_path, opener):
     release = tmp_path / "releases" / "data-20261028T122636Z-2a3579eb5b8f-c3b863aa"
     release.mkdir(parents=True)
     (release / "manifest.json").write_text(json.dumps({"data": {"version": "2a3579eb5b8f"}, "golden": {"/v1/meta": {"etag": 'W/"abc"'}}}))
-    opener.answers[f"https://{HOSTNAME}/status"] = FakeResponse({"data_version": "5fc42bc763cd"})
+    opener.answers[f"https://{HOSTNAME}/freshness"] = FakeResponse({"data_version": "5fc42bc763cd"})
     with pytest.raises(ValueError, match="another snapshot"):
         host(tmp_path).public_check("data-20261028T122636Z-2a3579eb5b8f-c3b863aa")
 
@@ -186,12 +186,12 @@ def test_the_public_check_uses_the_public_address_when_the_policy_names_one_and_
     release.mkdir(parents=True)
     (release / "manifest.json").write_text(json.dumps({"data": {"version": "2a3579eb5b8f"}, "golden": {"/v1/meta": {"etag": 'W/"abc"'}}}))
     base = "https://app.example.test/api"
-    opener.answers[f"{base}/status"] = FakeResponse({"data_version": "2a3579eb5b8f"})
+    opener.answers[f"{base}/freshness"] = FakeResponse({"data_version": "2a3579eb5b8f"})
     opener.answers[f"{base}/v1/meta"] = FakeResponse({"data": {"data_version": "2a3579eb5b8f"}}, headers={"ETag": 'W/"abc"'})
     h = host(tmp_path)
     h.policy = {"hostname": HOSTNAME, "public_base": base}
     h.public_check("data-20261028T122636Z-2a3579eb5b8f-c3b863aa")
-    assert [r.full_url for r, _ in opener.requests] == [f"{base}/status", f"{base}/v1/meta"], "no request goes to the retired hostname"
+    assert [r.full_url for r, _ in opener.requests] == [f"{base}/freshness", f"{base}/v1/meta"], "no request goes to the retired hostname"
     opener.answers[f"https://api.cloudflare.com/client/v4/zones/{ZONE}/purge_cache"] = FakeResponse({"success": True})
     h.purge()
     assert json.loads(opener.requests[-1][0].data) == {"hosts": [HOSTNAME]}, "the origin's cached copies are still what is purged"
