@@ -40,7 +40,7 @@ Every route, with its parameters and errors, is in the [docs](https://cricatlas.
 
 ## Why I Built It
 
-I love cricket, and I wanted its ball-by-ball record behind a clean interface. I also wanted to run a small service the way a production one is run: one modest server, strict inputs, answers checked against real matches, monitoring, and deployed live. CricAtlas, a web app, is built on this API.
+I love cricket, and I wanted its ball-by-ball record behind a clean interface. I also wanted to run a small service the way a production one is run: one modest server, strict inputs, answers checked against real matches, monitoring, and deployed live.
 
 ## How It Works
 
